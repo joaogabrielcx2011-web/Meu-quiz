@@ -6,139 +6,216 @@
 <title>Quiz do Brasil</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:linear-gradient(135deg,#ffe066,#74c0fc);min-height:100vh;padding:12px}
-#topo{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:bold}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
-h2{margin-bottom:10px}
-button{border:none;border-radius:12px;padding:12px;font-size:16px;cursor:pointer;background:#4dabf7;color:#fff;margin:4px 0}
-button:disabled{background:#adb5bd}
-.opcao{display:block;width:100%;text-align:left;background:#e7f5ff;color:#222}
-.certo{background:#51cf66!important;color:#fff}
-.errado{background:#ff6b6b!important;color:#fff}
-.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.fase{padding:10px 0;text-align:center}
-.fase.feita{background:#51cf66}
-.fase.bloq{background:#adb5bd}
-.barra{height:10px;background:#dee2e6;border-radius:6px;overflow:hidden;margin-bottom:10px}
-.barra div{height:100%;background:#fcc419;width:0}
-.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.char{text-align:center;font-size:30px;background:#f1f3f5;border-radius:12px;padding:8px;color:#222}
-.char small{display:block;font-size:11px}
-.char.sel{outline:4px solid #fcc419}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.carta{font-size:30px;height:70px;background:#4dabf7}
-.alvo{position:absolute;font-size:36px;cursor:pointer}
-#area{position:relative;height:300px;background:#e7f5ff;border-radius:12px;overflow:hidden}
+body{background:linear-gradient(180deg,#FFD600 0%,#FFEB3B 35%,#1565C0 100%);min-height:100vh;padding:12px}
+#app{max-width:420px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{display:block;width:100%;background:#1565C0;color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;margin-bottom:8px;cursor:pointer}
+.btn2{background:#2E7D32}
+.btn3{background:#EF6C00}
+.btn-ghost{background:#fff;color:#1565C0;border:2px solid #1565C0}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.phase{aspect-ratio:1;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:bold;cursor:pointer;color:#fff;background:#1565C0}
+.phase.done{background:#2E7D32}
+.phase.locked{background:#B0BEC5;color:#455A64}
+.opt{display:block;width:100%;text-align:left;background:#F5F5F5;border:2px solid #E0E0E0;border-radius:10px;padding:12px;margin-bottom:8px;font-size:15px;cursor:pointer;color:#222}
+.opt.correct{background:#C8E6C9;border-color:#2E7D32}
+.opt.wrong{background:#FFCDD2;border-color:#C62828}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.pill{background:#FFF3C4;border-radius:20px;padding:6px 10px;font-size:13px;font-weight:bold;color:#795500}
+.char{border-radius:10px;padding:10px;text-align:center;background:#F5F5F5;font-size:12px;cursor:pointer}
+.char.unlocked{background:#E1F5EE}
+h2{font-size:17px;margin:0 0 8px}
+.err{color:#C62828;font-size:13px}
+.sec{font-size:13px;color:#666}
 </style>
 </head>
 <body>
-<div id="topo"><span id="perso">🦜</span><span>🪙 <b id="moedas">0</b></span><span id="nivel">Fácil</span></div>
-<div id="tela"></div><script>
-const PERSONAGENS=[
-{e:'🦜',n:'Arara',p:0},{e:'🐆',n:'Onça',p:20},{e:'🦦',n:'Capivara',p:40},{e:'🐬',n:'Boto',p:60},
-{e:'🦜',n:'Tucano',p:80},{e:'🧙',n:'Saci',p:100},{e:'🧜',n:'Iara',p:130},{e:'🔥',n:'Curupira',p:160}];
-const CAT={
-'Capitais':[['Brasilía','DF'],['São Paulo','SP'],['Rio de Janeiro','RJ'],['Salvador','BA'],['Fortaleza','CE'],['Manaus','AM'],['Recife','PE'],['Curitiba','PR'],['Belo Horizonte','MG'],['Belém','PA'],['Goiânia','GO'],['Porto Alegre','RS']],
-'Animais':[['Onça-pintada','mamífero'],['Arara-azul','ave'],['Jacaré','réptil'],['Boto-cor-de-rosa','mamífero'],['Tucano','ave'],['Sapo-cururu','anfíbio'],['Tartaruga','réptil'],['Pirarucu','peixe'],['Capivara','mamífero'],['Tamanduá','mamífero']],
-'Desenhos':[['Mickey','Minnie'],['Bob Esponja','Patrick'],['Tom','Jerry'],['Pica-Pau','Zeca Urubu'],['Tico','Teco'],['Mônica','Cebolinha'],['Scooby-Doo','Salsicha'],['Pateta','Mickey']],
-'Indigenas':[['Abacaxi','tupi'],['Mandioca','tupi'],['Oca','casa indígena'],['Cocar','enfeite de penas'],['Ará','fogo'],['Curumim','criança'],['Taíba','casa de palha'],['Jabuticaba','tupi']],
-'Brincadeiras':[['Amarelinha','pular em casas desenhadas no chão'],['Pique-esconde','se esconder'],['Peteca','bater com a mão'],['Pular corda','pular sobre a corda'],['Bolão de gude','jogar bolinhas de vidro'],['Pipa','soltar no vento']]
-};
-let S=JSON.parse(localStorage.getItem('quizS')||'{"moedas":0,"fase":1,"perso":0,"desb":[0],"estrelas":{}}');
-function salvar(){localStorage.setItem('quizS',JSON.stringify(S));document.getElementById('moedas').textContent=S.moedas;document.getElementById('perso').textContent=PERSONAGENS[S.perso].e;document.getElementById('nivel').textContent=nivel().n}
-function nivel(){const m=S.moedas;if(m<50)return{n:'Fácil',k:1};if(m<150)return{n:'Médio',k:2};if(m<300)return{n:'Difícil',k:3};return{n:'Expert',k:4}}
-function sorteia(a){return a[Math.floor(Math.random()*a.length)]}
-function embaralha(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}<script>
-function geraPergunta(i){
-const cats=Object.keys(CAT);const c=cats[i%cats.length];const L=CAT[c];const it=L[(Math.floor(i/cats.length))%L.length];
-let p,certa,erradas;
-if(c==='Capitais'){p='Qual é a sigla do estado de '+it[0]+'?';certa=it[1];erradas=L.map(x=>x[1])}
-else if(c==='Animais'){p='O animal '+it[0]+' é um(a)...';certa=it[1];erradas=['mamífero','ave','réptil','anfíbio','peixe']}
-else if(c==='Desenhos'){p='Quem é o(a) parceiro(a) de '+it[0]+'?';certa=it[1];erradas=L.map(x=>x[1])}
-else if(c==='Indigenas'){p='A palavra “'+it[0]+'” vem do/da...';certa=it[1];erradas=L.map(x=>x[1])}
-else{p='Na brincadeira “'+it[0]+'”, o que se faz?';certa=it[1];erradas=L.map(x=>x[1])}
-erradas=embaralha([...new Set(erradas)].filter(x=>x!==certa)).slice(0,3);
-return{c,p,certa,ops:embaralha([certa,...erradas])}}
-function perguntasDaFase(f){const a=[];for(let i=0;i<10;i++)a.push(geraPergunta((f-1)*10+i));return a}
-const $=id=>document.getElementById(id);
-function menu(){
-let h='<div class="card"><h2>Fases</h2><div class="grade">';
-for(let f=1;f<=100;f++){const bloq=f>S.fase;const est=S.estrelas[f]||0;
-h+='<button class="fase '+(bloq?'bloq':est?'feita':'')+'" '+(bloq?'disabled':'onclick="jogaFase('+f+')"')+'>'+(bloq?'🔒':f)+(est?'<br>'+'⭐'.repeat(est):'')+'</button>'}
-h+='</div></div><div class="card"><button onclick="central()">🎮 Minijogos</button> <button onclick="personagens()">👤 Personagens</button></div>';
-$('tela').innerHTML=h;salvar()}
-function personagens(){
-let h='<div class="card"><h2>Escolha seu personagem</h2><div class="chars">';
-PERSONAGENS.forEach((p,i)=>{const ok=S.desb.includes(i);
-h+='<div class="char '+(S.perso===i?'sel':'')+'" onclick="escolhe('+i+')">'+(ok?p.e:'🔒')+'<small>'+p.n+'<br>'+(ok?'':p.p+' 🪙')+'</small></div>'});
-h+='</div><button onclick="menu()">Voltar</button></div>';$('tela').innerHTML=h}
-function escolhe(i){
-if(!S.desb.includes(i)){if(S.moedas>=PERSONAGENS[i].p){S.moedas-=PERSONAGENS[i].p;S.desb.push(i)}else{alert('Moedas insuficientes!');return}}
-S.perso=i;salvar();personagens()}
-let F,Q,idx,acertos;
-function jogaFase(f){F=f;Q=perguntasDaFase(f);idx=0;acertos=0;mostra()}
-function mostra(){
-if(idx>=Q.length)return fim();
-const q=Q[idx];
-let h='<div class="card"><div class="barra"><div style="width:'+(idx*10)+'%"></div></div><small>Fase '+F+' • '+q.c+' • '+(idx+1)+' de 10</small><h2>'+q.p+'</h2>';
-q.ops.forEach(o=>{h+='<button class="opcao" onclick="resp(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>'});
-h+='</div>';$('tela').innerHTML=h}
-function resp(b,o){
-const q=Q[idx];document.querySelectorAll('.opcao').forEach(x=>{x.disabled=true;if(x.textContent===q.certa)x.classList.add('certo')});
-if(o===q.certa){acertos++;S.moedas++;salvar()}else b.classList.add('errado');
-setTimeout(()=>{idx++;mostra()},900)}
-function fim(){
-const est=acertos>=10?3:acertos>=8?2:acertos>=6?1:0;
-let bonus=acertos===10?5:0;S.moedas+=bonus;
-if(est>0){S.estrelas[F]=Math.max(S.estrelas[F]||0,est);if(F===S.fase&&S.fase<100)S.fase++}
-salvar();
-$('tela').innerHTML='<div class="card"><h2>Fase '+F+' concluída!</h2><p>Você acertou '+acertos+' de 10 '+'⭐'.repeat(est)+'</p>'+(bonus?'<p>Bônus perfeito: +5 🪙</p>':'')+(est===0?'<p>Precisa de pelo menos 6 acertos para liberar a próxima fase.</p>':'')+'<button onclick="jogaFase('+F+')">Repetir</button> '+(est>0&&F<100?'<button onclick="jogaFase('+(F+1)+')">Próxima fase</button> ':'')+'<button onclick="menu()">Menu</button></div>'}
-</script><script>
-function central(){
-const k=nivel().k;
-$('tela').innerHTML='<div class="card"><h2>Central de Minijogos</h2><p>Nível: '+nivel().n+'</p>'+
-'<button class="opcao" onclick="memoria()">🧠 Memória (até '+(10*k)+' 🪙)</button>'+
-'<button class="opcao" onclick="cliques()">🎯 Caça aos Alvos (até '+(8*k)+' 🪙)</button>'+
-'<button class="opcao" onclick="contas()">➕ Contas Rápidas (até '+(6*k)+' 🪙)</button>'+
-'<button onclick="menu()">Voltar</button></div>'}
-function premio(n,msg){S.moedas+=n;salvar();$('tela').innerHTML='<div class="card"><h2>'+msg+'</h2><p>Você ganhou '+n+' 🪙</p><button onclick="central()">Minijogos</button> <button onclick="menu()">Menu</button></div>'}
-function memoria(){
-const k=nivel().k;const emo=['🐆','🦜','🐬','🍠','🏐','🇧🇷','🐊','🌴'];
-const pares=4+k;let cartas=embaralha([...emo.slice(0,pares),...emo.slice(0,pares)]);
-let aberta=null,trava=false,achados=0,jog=0;
-let h='<div class="card"><h2>Memória</h2><div class="mem">';
-cartas.forEach((c,i)=>{h+='<button class="carta" id="c'+i+'">?</button>'});
-h+='</div><button onclick="central()">Sair</button></div>';$('tela').innerHTML=h;
-cartas.forEach((c,i)=>{$('c'+i).onclick=()=>{
-if(trava||$('c'+i).textContent!=='?')return;
-$('c'+i).textContent=c;
-if(aberta===null){aberta=i;return}
-jog++;const a=aberta;aberta=null;
-if(cartas[a]===c){achados++;$('c'+a).style.background=$('c'+i).style.background='#51cf66';
-if(achados===pares)setTimeout(()=>premio(Math.max(3*k,10*k-jog),'Você venceu!'),500)}
-else{trava=true;setTimeout(()=>{$('c'+a).textContent=$('c'+i).textContent='?';trava=false},700)}}})}
-function cliques(){
-const k=nivel().k;let pts=0,tempo=20;
-$('tela').innerHTML='<div class="card"><h2>Caça aos Alvos</h2><p>Tempo: <b id="t">20</b>s • Pontos: <b id="p">0</b></p><div id="area"></div></div>';
-const area=$('area');
-function novo(){area.innerHTML='';const a=document.createElement('span');a.className='alvo';a.textContent='🎯';
-a.style.left=Math.random()*80+'%';a.style.top=Math.random()*80+'%';
-a.onclick=()=>{pts++;$('p').textContent=pts;novo()};area.appendChild(a)}
-novo();
-const mov=setInterval(novo,1400-k*250);
-const rel=setInterval(()=>{tempo--;$('t').textContent=tempo;if(tempo<=0){clearInterval(rel);clearInterval(mov);premio(Math.min(8*k,Math.floor(pts*k/2)+1),'Tempo esgotado!')}},1000)}
-function contas(){
-const k=nivel().k;let n=0,ok=0;
-function prox(){
-if(n>=5)return premio(ok*k+1,'Fim das contas!');
-const a=Math.floor(Math.random()*(10*k))+1,b=Math.floor(Math.random()*(10*k))+1,soma=Math.random()<.5;
-const r=soma?a+b:a-b;
-let ops=embaralha([r,r+1,r-2,r+3]);
-let h='<div class="card"><h2>'+a+(soma?' + ':' − ')+b+' = ?</h2>';
-ops.forEach(o=>{h+='<button class="opcao" onclick="rc('+o+','+r+')">'+o+'</button>'});
-$('tela').innerHTML=h+'</div>'}
-window.rc=(o,r)=>{if(o===r)ok++;n++;prox()};prox()}
-menu();
+<div id="app"><div id="root"></div></div>
+<script>
+(function(){
+var S=JSON.parse(localStorage.getItem('qb_save')||'{}');
+S.coins=S.coins||0;S.phases=S.phases||{};S.chars=S.chars||['arara'];S.selChar=S.selChar||'arara';
+function save(){localStorage.setItem('qb_save',JSON.stringify(S));}
+var CAP=[["Acre","Rio Branco","AC"],["Alagoas","Maceió","AL"],["Amapá","Macapá","AP"],["Amazonas","Manaus","AM"],["Bahia","Salvador","BA"],["Ceará","Fortaleza","CE"],["Distrito Federal","Brasília","DF"],["Espírito Santo","Vitória","ES"],["Goiás","Goiânia","GO"],["Maranhão","São Luís","MA"],["Mato Grosso","Cuiabá","MT"],["Mato Grosso do Sul","Campo Grande","MS"],["Minas Gerais","Belo Horizonte","MG"],["Pará","Belém","PA"],["Paraíba","João Pessoa","PB"],["Paraná","Curitiba","PR"],["Pernambuco","Recife","PE"],["Piauí","Teresina","PI"],["Rio de Janeiro","Rio de Janeiro","RJ"],["Rio Grande do Norte","Natal","RN"],["Rio Grande do Sul","Porto Alegre","RS"],["Rondônia","Porto Velho","RO"],["Roraima","Boa Vista","RR"],["Santa Catarina","Florianópolis","SC"],["São Paulo","São Paulo","SP"],["Sergipe","Aracaju","SE"],["Tocantins","Palmas","TO"]];
+var ANIM=[["Onça-pintada","Mamífero"],["Jacaré","Réptil"],["Sabiá","Ave"],["Tucano","Ave"],["Cobra-coral","Réptil"],["Arara-azul","Ave"],["Capivara","Mamífero"],["Boto-cor-de-rosa","Mamífero"],["Sapo-cururu","Anfíbio"],["Tartaruga-marinha","Réptil"],["Tamanduá-bandeira","Mamífero"],["Perereca","Anfíbio"],["Mico-leão-dourado","Mamífero"],["Urubu","Ave"],["Salamandra","Anfíbio"]];
+var DUPLAS=[["Mickey","Minnie"],["Bob Esponja","Patrick"],["Tom","Jerry"],["Tico","Teco"]];
+var INDIG=[["Tatu","Animal"],["Jacaré","Animal"],["Piracema","Fenômeno"],["Curitiba","Cidade"],["Ipanema","Lugar"],["Pipoca","Comida"],["Mandioca","Comida"],["Jabuticaba","Fruta"],["Abacaxi","Fruta"],["Caju","Fruta"],["Urubu","Animal"],["Sabiá","Animal"],["Maracanã","Lugar"],["Paraná","Estado"],["Tietê","Rio"]];
+var BRINC=[["Amarelinha","Pular em quadrados numerados"],["Pipa","Brincar empinando no vento"],["Peão","Rodar girando no chão"],["Bets","Bater bolinha com taco"],["Queimada","Acertar bola nos jogadores"],["Esconde-esconde","Procurar quem se escondeu"],["Pular corda","Saltar sobre a corda"],["Bolinha de gude","Jogar com esferas pequenas"],["Cabra-cega","Adivinhar de olhos vendados"],["Cama de gato","Brincar com barbante nas mãos"]];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(arr,n){return shuffle(arr).slice(0,n);}
+function genQuestions(){
+var qs=[];
+pick(CAP,10).forEach(function(c){
+if(Math.random()<0.5){var w=pick(CAP.filter(function(x){return x[0]!=c[0];}),3).map(function(x){return x[1];});qs.push({q:"Qual é a capital de "+c[0]+"?",opts:shuffle([c[1]].concat(w)),a:c[1]});}
+else{var w2=pick(CAP.filter(function(x){return x[0]!=c[0];}),3).map(function(x){return x[2];});qs.push({q:"Qual é a sigla de "+c[0]+"?",opts:shuffle([c[2]].concat(w2)),a:c[2]});}
+});
+pick(ANIM,3).forEach(function(c){var w=pick(["Mamífero","Ave","Réptil","Anfíbio"].filter(function(x){return x!=c[1];}),3);qs.push({q:"Qual a classe do animal "+c[0]+"?",opts:shuffle([c[1]].concat(w)),a:c[1]});});
+pick(DUPLAS,2).forEach(function(c){var o=DUPLAS.filter(function(x){return x[0]!=c[0];}).map(function(x){return x[1];});qs.push({q:"Quem é a dupla de "+c[0]+"?",opts:shuffle([c[1]].concat(pick(o,3))),a:c[1]});});
+pick(INDIG,2).forEach(function(c){var w=pick(["Animal","Fenômeno","Cidade","Lugar","Comida","Fruta","Rio","Estado"].filter(function(x){return x!=c[1];}),3);qs.push({q:"'"+c[0]+"' é uma palavra de origem indígena que nomeia um(a):",opts:shuffle([c[1]].concat(w)),a:c[1]});});
+pick(BRINC,1).forEach(function(c){var w=pick(BRINC.filter(function(x){return x[0]!=c[0];}),3).map(function(x){return x[1];});qs.push({q:"Como se brinca de "+c[0]+"?",opts:shuffle([c[1]].concat(w)),a:c[1]});});
+return shuffle(qs).slice(0,10);}
+var CHARS=[{id:'arara',name:'Arara',icon:'🦜',cost:0},{id:'onca',name:'Onça',icon:'🐆',cost:20},{id:'capivara',name:'Capivara',icon:'🦦',cost:40},{id:'boto',name:'Boto',icon:'🐬',cost:60},{id:'tucano',name:'Tucano',icon:'🦤',cost:80},{id:'saci',name:'Saci',icon:'🔥',cost:100},{id:'iara',name:'Iara',icon:'🧜‍♀️',cost:130},{id:'curupira',name:'Curupira',icon:'👣',cost:160}];
+function level(){if(S.coins<50)return"Fácil";if(S.coins<150)return"Médio";if(S.coins<300)return"Difícil";return"Expert";}
+function charIcon(){var c=CHARS.filter(function(x){return x.id==S.selChar;})[0];return c?c.icon:'🦜';}
+var view={screen:'menu',phase:null,quiz:null,game:null};
+function topbar(){return '<div class="topbar"><div style="font-size:28px">'+charIcon()+'</div><div class="pill">🪙 '+S.coins+' moedas</div><div class="pill">'+level()+'</div></div>';}
+function renderMenu(){
+var h=topbar()+'<div class="card"><h2>Fases</h2><div class="grid5">';
+for(var i=1;i<=100;i++){
+var done=S.phases[i]&&S.phases[i].stars;
+var locked=i>1&&!(S.phases[i-1]&&S.phases[i-1].stars>=1);
+var cls=done?'phase done':(locked?'phase locked':'phase');
+var label=locked?'🔒':(done?'⭐'.repeat(S.phases[i].stars)+'<br>'+i:i);
+h+='<button class="'+cls+'" data-act="phase" data-n="'+i+'">'+label+'</button>';}
+h+='</div></div><button class="btn btn3" data-act="minigames">🎮 Minijogos</button><button class="btn btn2" data-act="chars">🦜 Personagens</button>';
+return h;}
+function renderChars(){
+var h=topbar()+'<div class="card"><h2>Personagens</h2><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">';
+CHARS.forEach(function(c){
+var un=S.chars.indexOf(c.id)>-1||S.coins>=c.cost;
+if(un&&S.chars.indexOf(c.id)==-1){S.chars.push(c.id);save();}
+h+='<div class="'+(un?'char unlocked':'char')+'" data-act="selchar" data-id="'+c.id+'"><div style="font-size:26px">'+c.icon+'</div><div style="font-weight:bold">'+c.name+'</div><div class="sec">'+(un?(S.selChar==c.id?'Selecionado':'Disponível'):c.cost+' moedas')+'</div></div>';});
+h+='</div></div><button class="btn btn-ghost" data-act="menu">Voltar</button>';
+return h;}
+function renderMinigames(){
+return topbar()+'<div class="card"><h2>Minijogos</h2><button class="btn" data-act="mg" data-g="memoria">🧠 Memória</button><button class="btn" data-act="mg" data-g="alvos">🎯 Caça aos Alvos</button><button class="btn" data-act="mg" data-g="contas">➕ Contas Rápidas</button></div><button class="btn btn-ghost" data-act="menu">Voltar</button>';}
+function renderQuiz(){
+var qz=view.quiz,q=qz.questions[qz.idx];
+var h=topbar()+'<div class="card"><div class="sec" style="margin-bottom:6px">Fase '+view.phase+' · Pergunta '+(qz.idx+1)+'/10 · Acertos: '+qz.correct+'</div><h2>'+q.q+'</h2>';
+q.opts.forEach(function(o){
+var cls='opt';
+if(qz.answered){if(o==q.a)cls+=' correct';else if(o==qz.picked)cls+=' wrong';}
+h+='<button class="'+cls+'" data-act="answer" data-o="'+encodeURIComponent(o)+'" '+(qz.answered?'disabled':'')+'>'+o+'</button>';});
+h+='</div>';
+if(qz.answered)h+='<button class="btn" data-act="next">'+(qz.idx<9?'Próxima pergunta':'Ver resultado')+'</button>';
+return h;}
+function renderResult(){
+var qz=view.quiz;
+return topbar()+'<div class="card" style="text-align:center"><div style="font-size:40px">'+(qz.correct>=6?'🎉':'😕')+'</div><h2>Fase '+view.phase+' concluída</h2><p>Você acertou '+qz.correct+' de 10 perguntas.</p><p style="font-weight:bold">Você ganhou '+qz.earned+' moedas!</p>'+(qz.correct<6?'<p class="sec">Acerte pelo menos 6 para liberar a próxima fase.</p>':'')+'</div><button class="btn" data-act="menu">Voltar ao menu</button>';}
+function startPhase(n){
+if(n>1&&!(S.phases[n-1]&&S.phases[n-1].stars>=1))return;
+view.screen='quiz';view.phase=n;
+view.quiz={questions:genQuestions(),idx:0,answered:false,picked:null,correct:0,earned:0};
+render();}
+function answer(o){
+var qz=view.quiz;if(qz.answered)return;
+var q=qz.questions[qz.idx];
+qz.answered=true;qz.picked=o;
+if(o==q.a){qz.correct++;qz.earned++;S.coins++;}
+save();render();}
+function nextQ(){
+var qz=view.quiz;
+if(qz.idx<9){qz.idx++;qz.answered=false;qz.picked=null;render();}
+else{
+if(qz.correct==10){qz.earned+=5;S.coins+=5;}
+var prev=(S.phases[view.phase]&&S.phases[view.phase].stars)||0;
+var stars=qz.correct>=9?3:qz.correct>=8?2:qz.correct>=6?1:0;
+S.phases[view.phase]={stars:Math.max(prev,stars)};
+save();view.screen='result';render();}}
+function mult(){var l=level();return l=="Fácil"?1:l=="Médio"?2:l=="Difícil"?3:4;}
+function renderMemoria(){
+var g=view.game;
+var h=topbar()+'<div class="card"><h2>🧠 Memória</h2><div class="sec">'+(g.done?'Você achou todos os pares! +'+g.earned+' moedas':'Pares encontrados: '+g.found+'/'+g.total)+'</div><div style="display:grid;grid-template-columns:repeat('+g.cols+',1fr);gap:6px;margin-top:8px">';
+g.cards.forEach(function(c,i){
+var shown=c.flipped||c.matched;
+h+='<button class="opt" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px;padding:0;margin:0" data-act="flip" data-i="'+i+'" '+(c.matched?'disabled':'')+'>'+(shown?c.icon:'❓')+'</button>';});
+h+='</div></div><button class="btn btn-ghost" data-act="minigames">Voltar</button>';
+return h;}
+function startMemoria(){
+var pairs=3+mult();
+var icons=shuffle(['🦜','🐆','🦦','🐬','🦤','🔥','👣','🐊','🐢','🦥','🐸','🦉','🦎']).slice(0,pairs);
+var cards=shuffle(icons.concat(icons)).map(function(ic){return{icon:ic,flipped:false,matched:false};});
+view.game={type:'memoria',cards:cards,cols:pairs>6?5:4,found:0,total:pairs,flippedIdx:[],busy:false,earned:0,done:false};
+view.screen='game';render();}
+function flipCard(i){
+var g=view.game;if(g.busy||g.done)return;
+var c=g.cards[i];if(c.flipped||c.matched)return;
+c.flipped=true;g.flippedIdx.push(i);
+if(g.flippedIdx.length==2){
+g.busy=true;render();
+setTimeout(function(){
+var a=g.cards[g.flippedIdx[0]],b=g.cards[g.flippedIdx[1]];
+if(a.icon==b.icon){a.matched=true;b.matched=true;g.found++;}else{a.flipped=false;b.flipped=false;}
+g.flippedIdx=[];g.busy=false;
+if(g.found==g.total){g.done=true;g.earned=g.total;S.coins+=g.earned;save();}
+render();},700);
+}else{render();}}
+var timers=[];
+function clearTimers(){timers.forEach(clearInterval);timers=[];}
+function renderAlvos(){
+var g=view.game;
+var h=topbar()+'<div class="card"><h2>🎯 Caça aos Alvos</h2><div class="sec">'+(g.done?'Fim! Pontos: '+g.score+' · +'+g.earned+' moedas':'Tempo: '+g.time+'s · Pontos: '+g.score)+'</div>';
+if(!g.done)h+='<div style="position:relative;height:220px;background:#F5F5F5;border-radius:10px;margin-top:8px"><button data-act="hit" style="position:absolute;left:'+g.x+'%;top:'+g.y+'%;width:48px;height:48px;border-radius:50%;background:#EF6C00;border:none;font-size:22px;transform:translate(-50%,-50%)">🎯</button></div>';
+h+='</div>';
+if(g.done)h+='<button class="btn btn-ghost" data-act="minigames">Voltar</button>';
+return h;}
+function startAlvos(){
+clearTimers();
+var speed=Math.max(250,900-mult()*180);
+view.game={type:'alvos',time:20,score:0,x:50,y:50,done:false,earned:0};
+view.screen='game';moveTarget();render();
+var tc=setInterval(function(){
+view.game.time--;
+if(view.game.time<=0){clearTimers();view.game.done=true;view.game.earned=Math.min(20,view.game.score);S.coins+=view.game.earned;save();}
+render();},1000);
+var tm=setInterval(function(){if(!view.game.done){moveTarget();render();}},speed);
+timers.push(tc,tm);}
+function moveTarget(){view.game.x=10+Math.random()*80;view.game.y=10+Math.random()*70;}
+function hitTarget(){if(view.game.done)return;view.game.score++;moveTarget();render();}
+function renderContas(){
+var g=view.game;
+var h=topbar();
+if(g.done){return h+'<div class="card" style="text-align:center"><h2>➕ Contas Rápidas</h2><p>Você acertou '+g.correct+'/5</p><p style="font-weight:bold">+'+g.earned+' moedas</p></div><button class="btn btn-ghost" data-act="minigames">Voltar</button>';}
+var q=g.questions[g.idx];
+return h+'<div class="card"><h2>➕ Contas Rápidas</h2><div class="sec">Conta '+(g.idx+1)+'/5</div><p style="font-size:24px;font-weight:bold;margin:8px 0">'+q.text+' = ?</p><input type="number" id="contas-input" inputmode="numeric" style="width:100%;height:44px;font-size:18px;margin-bottom:6px"><div id="contas-err" class="err"></div><button class="btn" data-act="contas-submit">Responder</button></div>';}
+function startContas(){
+var max=10*mult();var qs=[];
+for(var i=0;i<5;i++){
+var a=1+Math.floor(Math.random()*max),b=1+Math.floor(Math.random()*max);
+var op=shuffle(['+','-','x'])[0],text,ans;
+if(op=='+'){text=a+' + '+b;ans=a+b;}
+else if(op=='-'){if(a<b){var t=a;a=b;b=t;}text=a+' - '+b;ans=a-b;}
+else{var a2=1+Math.floor(Math.random()*(max/2+2)),b2=1+Math.floor(Math.random()*(max/2+2));text=a2+' x '+b2;ans=a2*b2;}
+qs.push({text:text,ans:ans});}
+view.game={type:'contas',questions:qs,idx:0,correct:0,done:false,earned:0};
+view.screen='game';render();}
+function submitContas(){
+var g=view.game;
+var inp=document.getElementById('contas-input');
+var err=document.getElementById('contas-err');
+if(!inp.value||inp.value.trim()==''){err.textContent='Digite um número antes de responder';return;}
+if(parseInt(inp.value,10)==g.questions[g.idx].ans)g.correct++;
+if(g.idx<4){g.idx++;render();}
+else{g.done=true;g.earned=g.correct*3;S.coins+=g.earned;save();render();}}
+function render(){
+var root=document.getElementById('root'),h='';
+if(view.screen=='menu')h=renderMenu();
+else if(view.screen=='chars')h=renderChars();
+else if(view.screen=='minigames')h=renderMinigames();
+else if(view.screen=='quiz')h=renderQuiz();
+else if(view.screen=='result')h=renderResult();
+else if(view.screen=='game'){
+if(view.game.type=='memoria')h=renderMemoria();
+else if(view.game.type=='alvos')h=renderAlvos();
+else if(view.game.type=='contas')h=renderContas();}
+root.innerHTML=h;}
+document.getElementById('root').addEventListener('click',function(e){
+var el=e.target.closest('[data-act]');if(!el)return;
+var act=el.getAttribute('data-act');
+if(act=='phase'){clearTimers();startPhase(parseInt(el.getAttribute('data-n'),10));}
+else if(act=='menu'){clearTimers();view.screen='menu';render();}
+else if(act=='chars'){view.screen='chars';render();}
+else if(act=='minigames'){clearTimers();view.screen='minigames';render();}
+else if(act=='selchar'){var id=el.getAttribute('data-id');if(S.chars.indexOf(id)>-1){S.selChar=id;save();render();}}
+else if(act=='mg'){var g=el.getAttribute('data-g');if(g=='memoria')startMemoria();else if(g=='alvos')startAlvos();else if(g=='contas')startContas();}
+else if(act=='answer'){answer(decodeURIComponent(el.getAttribute('data-o')));}
+else if(act=='next'){nextQ();}
+else if(act=='flip'){flipCard(parseInt(el.getAttribute('data-i'),10));}
+else if(act=='hit'){hitTarget();}
+else if(act=='contas-submit'){submitContas();}
+});
+render();
+})();
 </script>
 </body>
 </html>
